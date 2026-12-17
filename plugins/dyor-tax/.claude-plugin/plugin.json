@@ -1,0 +1,18 @@
+{
+  "name": "dyor-tax",
+  "version": "0.1.0",
+  "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
+  "author": {
+    "name": "DYOR.tax",
+    "url": "https://dyor.tax/"
+  },
+  "homepage": "https://mcp.dyor.tax/",
+  "repository": "https://github.com/m123k-2/dyor-tax-mcp",
+  "keywords": [
+    "csv",
+    "crypto",
+    "tax",
+    "records"
+  ],
+  "privacyPolicyUrl": "https://mcp.dyor.tax/privacy"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "dyor-tools",
+  "owner": {
+    "name": "DYOR.tax"
+  },
+  "plugins": [
+    {
+      "name": "dyor-tax",
+      "source": "./plugins/dyor-tax",
+      "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
+      "version": "0.1.0"
+    }
+  ],
+  "metadata": {
+    "description": "DYOR.tax tools for preparing crypto records and checking exchange exports."
+  }
+}

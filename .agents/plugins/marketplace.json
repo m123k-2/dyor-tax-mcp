@@ -1,0 +1,17 @@
+{
+  "name": "dyor-tools",
+  "plugins": [
+    {
+      "name": "dyor-tax",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dyor-tax"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

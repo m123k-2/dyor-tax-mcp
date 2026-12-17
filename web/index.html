@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a crypto CSV · DYOR.tax Tools</title>
+<meta name="description" content="Check Coinbase and Binance exports in your browser. Connect DYOR.tax Tools to an MCP client for export guides, official tax sources and a sample calculation.">
+<link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head><body>
+<header><a class="brand" href="/">DYOR<span>.tax</span></a><span class="tag">TOOLS</span><nav><a href="#connect">Connect</a><a href="/privacy">Privacy</a></nav></header>
+<main>
+<section id="check">
+<div><p class="eyebrow"><span class="dot"></span> Local CSV checker</p>
+<h1>Check your export<br>before you file.</h1>
+<p class="intro">Find mismatched columns and incomplete rows in Coinbase, Binance and generic transaction histories. Your file stays in this tab.</p></div>
+<div class="upload">
+<svg width="42" height="46" viewBox="0 0 42 46" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5Q5 2 9 2H26L37 13V40Q37 44 33 44H9Q5 44 5 40Z"/><path d="M25 2V14H37M12 22H30M12 29H30M12 36H24M19 22V36"/></svg>
+<h2>Transaction history</h2><p>UTF-8 CSV · up to 5 MiB</p>
+<label class="button" for="file">Choose CSV<input id="file" type="file" accept=".csv,text/csv"></label>
+<button id="sample" class="link">Try a Binance example</button></div>
+</section>
+<p id="notice" role="status"></p>
+<section id="output" hidden aria-labelledby="label">
+<h2 id="label"></h2>
+<dl><div><dt>Data records</dt><dd id="rows"></dd></div><div><dt>Renamed columns</dt><dd id="changed"></dd></div><div><dt>Needs review</dt><dd id="review"></dd></div></dl>
+<ol id="issues"></ol>
+<p>Records start at 1 after the header. Each quoted multiline field stays in its record. Counts cover this file’s format only.</p>
+<a id="save" download="dyor-normalized.csv" class="button" hidden>Save corrected copy</a><button id="reset" class="link">Clear results</button>
+</section>
+<section id="connect">
+<div><p class="eyebrow">MCP connection</p><h2>Use DYOR.tax with your assistant</h2>
+<p>Get export instructions, find official sources for 14 countries or try a synthetic ETH sale. Personal reports and accounts are unavailable here.</p></div>
+<div class="config"><div class="tabs" role="group" aria-label="Client">
+<button data-client aria-pressed="true">Codex</button><button data-client aria-pressed="false">Claude Code</button><button data-client aria-pressed="false">ChatGPT</button><button data-client aria-pressed="false">Claude</button>
+</div>
+<div class="command"><code id="command">codex mcp add dyor-tax --url https://mcp.dyor.tax/mcp</code><button id="copy">Copy</button></div>
+<p id="how">Run this command in your terminal, then reopen your client.</p></div>
+</section>
+</main>
+<footer><span>For record preparation. No tax advice or filing.</span><a href="https://github.com/m123k-2/dyor-tax-mcp">GitHub ↗</a><a href="https://dyor.tax/contact">Support ↗</a></footer>
+</body></html>

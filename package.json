@@ -1,0 +1,27 @@
+{
+  "name": "dyor-tax-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local crypto CSV checks, official source links and synthetic examples for MCP clients",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js",
+    "dev": "npm run build && wrangler dev --local",
+    "check": "node cli.js",
+    "smoke": "node scripts/smoke.js",
+    "package": "node scripts/package.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "papaparse": "5.5.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.1",
+    "wrangler": "4.127.0"
+  }
+}

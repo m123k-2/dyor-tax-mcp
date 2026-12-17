@@ -1,0 +1,42 @@
+{
+  "name": "dyor-tax",
+  "version": "0.1.0",
+  "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
+  "author": {
+    "name": "DYOR.tax",
+    "url": "https://dyor.tax/"
+  },
+  "homepage": "https://mcp.dyor.tax/",
+  "repository": "https://github.com/m123k-2/dyor-tax-mcp",
+  "keywords": [
+    "csv",
+    "crypto",
+    "tax",
+    "records"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "DYOR.tax Tools",
+    "shortDescription": "Check crypto export formats",
+    "developerName": "DYOR.tax",
+    "longDescription": "Prepare crypto records with Coinbase and Binance export guides, a local browser checker and tax authority links for 14 countries. Explore a synthetic Spain report. Files stay in your browser. The public connection cannot access accounts, calculate a personal return, file taxes or trade.",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "websiteURL": "https://mcp.dyor.tax/",
+    "supportURL": "https://dyor.tax/contact",
+    "privacyPolicyURL": "https://mcp.dyor.tax/privacy",
+    "termsOfServiceURL": "https://dyor.tax/terms-of-use",
+    "defaultPrompt": [
+      "How can I check the format of my Coinbase export privately?",
+      "What should I export from Binance for a tax report?",
+      "Show a synthetic ETH sale at €2,400 for Spain in 2025."
+    ],
+    "brandColor": "#4F46E5",
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg"
+  }
+}

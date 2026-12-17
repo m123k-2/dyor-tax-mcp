@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "tax.dyor.mcp/tools",
+  "title": "DYOR.tax Tools",
+  "description": "Prepare crypto records with local CSV checks, tax authority sources and a synthetic ETH sale.",
+  "repository": {
+    "url": "https://github.com/m123k-2/dyor-tax-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://mcp.dyor.tax/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.dyor.tax/mcp"
+    }
+  ]
+}

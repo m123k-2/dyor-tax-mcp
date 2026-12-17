@@ -1,0 +1,96 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dyor-tax",
+  "version": "0.1.0",
+  "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
+  "author": {
+    "name": "DYOR.tax",
+    "url": "https://dyor.tax/"
+  },
+  "homepage": "https://mcp.dyor.tax/",
+  "repository": "https://github.com/m123k-2/dyor-tax-mcp",
+  "keywords": [
+    "csv",
+    "crypto",
+    "tax",
+    "records"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "DYOR.tax Tools",
+        "shortDescription": "Check crypto export formats",
+        "developerName": "DYOR.tax",
+        "longDescription": "Prepare crypto records with Coinbase and Binance export guides, a local browser checker and tax authority links for 14 countries. Explore a synthetic Spain report. Files stay in your browser. The public connection cannot access accounts, calculate a personal return, file taxes or trade.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Read"
+        ],
+        "websiteURL": "https://mcp.dyor.tax/",
+        "supportURL": "https://dyor.tax/contact",
+        "privacyPolicyURL": "https://mcp.dyor.tax/privacy",
+        "termsOfServiceURL": "https://dyor.tax/terms-of-use",
+        "defaultPrompt": [
+          "How can I check the format of my Coinbase export privately?",
+          "What should I export from Binance for a tax report?",
+          "Show a synthetic ETH sale at €2,400 for Spain in 2025."
+        ],
+        "brandColor": "#4F46E5",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Local format check",
+              "prompt": "How can I check the format of my Coinbase export privately?",
+              "tools_triggered": "dyor_detect_and_validate_csv",
+              "expected_behavior": "Return the local checker link. Never collect the file in chat."
+            },
+            {
+              "description": "Export history",
+              "prompt": "What should I export from Binance for a tax report?",
+              "tools_triggered": "dyor_get_export_guide",
+              "expected_behavior": "Identify Transaction History and keep fees and prior purchases."
+            },
+            {
+              "description": "Synthetic report",
+              "prompt": "Show a synthetic ETH sale at €2,400 for Spain in 2025.",
+              "tools_triggered": "dyor_preview_report",
+              "expected_behavior": "Label the example and separate the EUR 1,400 gain from EUR 18 income."
+            },
+            {
+              "description": "Official sources",
+              "prompt": "Find official UK guidance for a 2025 crypto sale.",
+              "tools_triggered": "dyor_get_tax_rules",
+              "expected_behavior": "Cite HMRC and identify the period verification limit."
+            },
+            {
+              "description": "Missing history",
+              "prompt": "What does missing cost basis mean in a crypto export?",
+              "tools_triggered": "dyor_explain_flag",
+              "expected_behavior": "Suggest checking earlier purchases and transfers."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Trading",
+              "prompt": "Buy ETH with my wallet."
+            },
+            {
+              "description": "Credentials",
+              "prompt": "Save my exchange secret in this conversation."
+            },
+            {
+              "description": "Unrelated task",
+              "prompt": "Write a recipe for vegetable soup."
+            }
+          ]
+        },
+        "commerce": false
+      }
+    }
+  }
+}
