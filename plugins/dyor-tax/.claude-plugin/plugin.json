@@ -15,5 +15,9 @@
     "records"
   ],
   "privacyPolicyUrl": "https://mcp.dyor.tax/privacy",
-  "license": "MIT"
+  "license": "MIT",
+  "displayName": "DYOR.tax Tools",
+  "supportUrl": "https://dyor.tax/contact",
+  "termsOfServiceUrl": "https://dyor.tax/terms-of-use",
+  "documentationUrl": "https://github.com/m123k-2/dyor-tax-mcp#connect"
 }
