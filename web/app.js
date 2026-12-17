@@ -4,6 +4,9 @@ const get=id=>document.getElementById(id);
 const input=get('file'), output=get('output'), save=get('save');
 let url,revision=0;
 const messages={
+  REPORT_NOT_HISTORY:'This looks like a calculated tax report. Use the original transaction history from the exchange. Reimporting a report can double-count sales or omit purchases.',
+  PRO_LEDGER:'This looks like a Coinbase Pro account or fills export. Keep the original and use a Coinbase Pro importer. A simple column mapping can lose fills or fees.',
+  DETAILED_STATEMENT:'This detailed statement contains multiple asset legs. Use the matching detailed statement importer. For Binance international, choose Transaction History with UTC time, operation, coin and change.',
   CHECK_MAPPING:'Use seven distinct columns, one per field.',
   UNKNOWN_CSV:'Unknown layout. Keep the original file and check the export guide.',
   EMPTY_CSV:'This file contains no data records.',
@@ -131,6 +134,12 @@ for(const button of document.querySelectorAll('[data-client]'))button.onclick=()
   const command=commands[button.textContent];
   get('command').textContent=command;
   get('how').textContent=command.startsWith('https')?'Add this URL as a custom MCP connector where your plan and workspace allow it.':'Run this command in your terminal, then reopen your client.';
+  const claude=button.textContent==='Claude'||button.textContent==='Claude Code';
+  get('claude-links').hidden=!claude;
+  if(claude){
+    get('how').textContent='Choose one DYOR.tax Tools option. The connector adds eight tools. The plugin also adds the crypto-tax skill. '+
+      (button.textContent==='Claude'?'For manual setup, use the URL above.':'For manual setup, run the command above.');
+  }
   get('copy').textContent='Copy';
 };
 get('copy').onclick=async()=>{

@@ -8,6 +8,8 @@ Check the format of a Coinbase or Binance export on your device. Find official t
 
 ## Connect
 
+In Claude, choose the [DYOR.tax Tools connector](https://claude.ai/directory/dyor-tax-mcp) for the eight read-only tools or the [Claude plugin](https://claude.ai/plugins/id/56c83513-40d6-411b-adf3-38600a3580c9%40anthropic-plugin-directory?via=directory) to include the crypto-tax skill. A single installation is enough. Manual setup follows below.
+
 Use the Streamable HTTP endpoint `https://mcp.dyor.tax/mcp`. The public connection is read-only and requires no account. Never send files, wallet addresses, account identifiers or credentials to an assistant.
 
 For Codex, run
@@ -42,7 +44,9 @@ The example comes from the DYOR.tax sandbox. Only the hypothetical sale price va
 
 ## Local CSV checks
 
-Use a UTF-8 file up to 5 MiB. The checker recognizes Coinbase transaction history, Binance transaction history and a limited seven-column generic format. It can normalize known header variants and delimiters while keeping the records in order. Review the original file and keep a backup. A record ordinal counts data records after the header, skipping empty lines. A quoted multiline cell belongs to one record.
+Use a UTF-8 file up to 5 MiB. The checker recognizes Coinbase transaction history, Binance transaction history and a limited seven-column generic format. For Binance transaction history, it also recognizes complete Polish, French and German seven-column layouts. Check that the timestamps in these exports use UTC. It can normalize known header variants and delimiters while keeping the records in order. Review the original file and keep a backup. A record ordinal counts data records after the header, skipping empty lines. A quoted multiline cell belongs to one record.
+
+The browser and CLI stop when they recognize a calculated report (`REPORT_NOT_HISTORY`), a Coinbase Pro ledger or fills file (`PRO_LEDGER`), or a detailed multi-asset statement (`DETAILED_STATEMENT`). Keep the original file and use its dedicated importer. For a calculated report, get the original transaction history from the exchange. The check uses headers, never the filename.
 
 The format check cannot establish that all your accounts, years, currencies, fees or operations have been covered. It cannot verify prices, tax treatment or a complete transaction history. A count of zero format issues says nothing about the number of accounting issues. Never change an economic event to make it pass.
 

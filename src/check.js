@@ -44,6 +44,43 @@ function dateOk(s) {
   const ts=new Date(Date.UTC(m[1].length===2?2000+y:y,mo-1,d));
   return ts.getUTCDate()===d && mo>0 && mo<=12 && h<24 && min<60 && sec<60;
 }
+// An exchange name in a filename does not establish that the file contains
+// original trades. These layouts lose information in a seven-column mapping.
+function checkSourceLayout(fields) {
+  const columns = new Set(fields.map(h => key(h).replace(/\s*\([a-z]{3}\)$/, '')));
+  const has = (...names) => names.every(n => columns.has(n));
+  insist(!isComputedReport(fields),'REPORT_NOT_HISTORY');
+  if (has('portfolio','trade id') && (
+      has('amount/balance unit','balance','transfer id') ||
+      has('product','side','created at','size unit','price/fee/total unit')))
+    throw new CheckError('PRO_LEDGER');
+  if (has('operation','transaction id','primary asset','base asset','quote asset',
+      'fee asset','realized amount for primary asset','realized amount for quote asset'))
+    throw new CheckError('DETAILED_STATEMENT');
+}
+// Match only complete localized Transaction History headers. Keep columns
+// in their original order and never translate the underlying operations.
+const localizedBinance = [
+  ['Identyfikator użytkownika','Czas','Konto','Operacja','Moneta','Zmień','Uwagi'],
+  ['Identifiant utilisateur','Durée','Compte','Opération','Jeton','Change','Remarque'],
+  ['Benutzer-ID','Zeit','Konto','Vorgang','Coin','Ändern','Anmerkung'],
+].map(row => new Map(row.map((s,i)=>[key(s.normalize('NFC')),
+  ['User_ID','UTC_Time','Account','Operation','Coin','Change','Remark'][i]])));
+function localizedHistory(fields) {
+  if (fields.length !== 7) return null;
+  const keys=fields.map(s=>key(s.normalize('NFC')));
+  const layout=localizedBinance.find(d=>keys.every(k=>d.has(k)));
+  return layout ? keys.map(k=>layout.get(k)) : null;
+}
+// Computed records do not substitute for the original trade history.
+function isComputedReport(fields) {
+  const columns = new Set(fields.map(h => key(h).replace(/\s*\([a-z]{3}\)$/, '')));
+  const has = (...names) => names.every(n => columns.has(n));
+  return has('date','asset','amount','type') && (
+      has('proceeds / income value','cost basis','fee','disposal result') ||
+      has('proceeds','cost basis','fees','gain/loss','holding days','term') ||
+      has('value','price at receipt'));
+}
 function findHeader(text, allowGeneric) {
   const sample=text.slice(0,16384).split('\n',12);
   for(let i=0;i<sample.length;i++) {
@@ -51,7 +88,13 @@ function findHeader(text, allowGeneric) {
       const {data,errors}=parse(sample[i],delimiter,1);
       const fields=data[0];
       if(errors.length || !fields || fields.length<4) continue;
+      checkSourceLayout(fields);
       const candidates=[];
+      const localized=localizedHistory(fields);
+      if(localized){
+        insist(new Set(localized).size===fields.length,'DUPLICATE_HEADER');
+        candidates.push({source:'binance',headers:localized});
+      }
       for(const {source,names} of layouts) {
         const headers=fields.map(h=>names.get(key(h))||h.trim());
         if(required[source].every(h=>headers.includes(h))) candidates.push({source,headers});
