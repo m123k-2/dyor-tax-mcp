@@ -34,3 +34,19 @@ test('Both marketplace entries share the same skill, MIT terms and public endpoi
     assert.deepEqual(readJson(join(openai,name)).mcpServers,{'dyor-tax':{type,url:'https://mcp.dyor.tax/mcp'}});
   }
 });
+
+test('OpenAI ZIP and Codex both describe the same Finance plugin for review',()=>{
+  const listing=readJson('.agents/plugins/marketplace.json').plugins[0];
+  const base=listing.source.path;
+  const cli=readJson(join(base,'.codex-plugin/plugin.json'));
+  const zip=readJson(join(base,'plugin.json'));
+  const ext=zip.extensions['com.openai'];
+  assert.equal(cli.version,zip.version);
+  assert.deepEqual(cli.interface,ext.interface);
+  assert.equal(listing.category,ext.interface.category);
+  assert.equal(listing.category,'Finance');
+  assert.equal(ext.review.commerce,false);
+  assert.equal(ext.review.test_cases.positive.length,5);
+  assert.equal(ext.review.test_cases.negative.length,3);
+  assert.match(ext.review.demo_recording_url,/^https:\/\//);
+});

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dyor-tax",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
   "author": {
     "name": "DYOR.tax",
@@ -22,7 +22,7 @@
         "shortDescription": "Check crypto export formats",
         "developerName": "DYOR.tax",
         "longDescription": "Prepare crypto records with Coinbase and Binance export guides, a local browser checker and tax authority links for 14 countries. Explore a synthetic Spain report. Files stay in your browser. The public connection cannot access accounts, calculate a personal return, file taxes or trade.",
-        "category": "Productivity",
+        "category": "Finance",
         "capabilities": [
           "Interactive",
           "Read"
@@ -93,7 +93,7 @@
         "demo_recording_url": "https://github.com/m123k-2/dyor-tax-mcp/releases/download/v0.1.0/dyor-tax-tools.webm"
       },
       "publication": {
-        "release_notes": "Public read-only tools for export guides, local CSV checks, tax authority sources and a synthetic Spain report. No account or payment required."
+        "release_notes": "Version 0.1.1 lists crypto record preparation under Finance. Public read-only tools for export guides, local CSV checks, tax authority sources and a synthetic Spain report. No account or payment required."
       }
     }
   },

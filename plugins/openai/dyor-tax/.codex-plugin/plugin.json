@@ -1,6 +1,6 @@
 {
   "name": "dyor-tax",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
   "author": {
     "name": "DYOR.tax",
@@ -21,7 +21,7 @@
     "shortDescription": "Check crypto export formats",
     "developerName": "DYOR.tax",
     "longDescription": "Prepare crypto records with Coinbase and Binance export guides, a local browser checker and tax authority links for 14 countries. Explore a synthetic Spain report. Files stay in your browser. The public connection cannot access accounts, calculate a personal return, file taxes or trade.",
-    "category": "Productivity",
+    "category": "Finance",
     "capabilities": [
       "Interactive",
       "Read"
