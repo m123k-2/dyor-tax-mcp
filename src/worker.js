@@ -20,28 +20,28 @@ const treatments={
   transfer:'Reconcile both accounts, ownership and network fees before classifying a movement between wallets.'
 };
 const definitions=[
-  ['dyor_get_tax_rules','Find official crypto tax guidance','Find a tax authority source for an explicit country and period-ending year. Returns a topic and source, without estimating rates, deadlines or liability.',
+  ['dyor_get_tax_rules','Find official crypto tax guidance','Returns a tax authority link and topic for a selected country and period-ending year. Rates, deadlines and personal liability are outside its scope.',
     {country,year},({country,year})=>({country,year,...references[country],yearSpecificRulesVerified:false,scope})],
-  ['dyor_get_export_guide','Prepare an exchange export','Find the original Coinbase or Binance transaction history and the columns needed for a local CSV check.',
+  ['dyor_get_export_guide','Prepare an exchange export','Returns instructions for exporting Coinbase or Binance transaction history and the columns needed for a local CSV check.',
     {exchange:z.enum(['coinbase','binance'])},({exchange})=>guides[exchange]],
-  ['dyor_detect_and_validate_csv','Open the local CSV checker','Return the browser link to detect Coinbase, Binance or generic CSV formats locally. No files or cell contents in chat. Only the user sees the result.',
+  ['dyor_detect_and_validate_csv','Open the local CSV checker','Returns a browser link for local checks of Coinbase, Binance or generic CSV files. The check runs on the device. The connector receives no files, cells or results.',
     {},()=>({checker:origin+'/',maxMiB:5,action:'Open the link yourself and choose one UTF-8 CSV. The file stays in your browser. A format check does not verify tax calculation or coverage.'})],
-  ['dyor_get_generic_schema','Read the generic CSV format','Read the seven required fields for simple transactions in the generic ES or US CSV format.',
+  ['dyor_get_generic_schema','Read the generic CSV format','Lists the seven required fields for simple transactions in the generic ES or US CSV format.',
     {country:z.enum(['ES','US'])},({country})=>({fields,types,currency:references[country].currency,
       timestamp:'UTC, for example 2025-01-21T12:00:00Z',values:'Positive quantity, gross value before fees, nonnegative fee in reporting currency. Zero fee for income. Dot decimals.',
       limits:'No swaps, transfers, derivatives or implicit currency conversion. Check values locally.'})],
-  ['dyor_validate_mapping','Check column positions','Validate seven distinct one-based column numbers against the file width. Provide positions only. This cannot verify field meanings or cell values.',
+  ['dyor_validate_mapping','Check column positions','Checks seven one-based column numbers for uniqueness and range against the file width. Inputs are positions only. Field meanings and cell values remain unchecked.',
     {width:column,...Object.fromEntries(fields.map(f=>[f,column]))},args=>{
       const positions=fields.map(k=>args[k]);
       return {valid:new Set(positions).size===fields.length&&positions.every(n=>n<=args.width),
         check:'Select seven distinct positions in range. Verify the gross value, currency and fee meanings yourself.'};
     }],
-  ['dyor_explain_flag','Investigate a review flag','Get a record check for a review reason without sending any transaction details.',
+  ['dyor_explain_flag','Investigate a review flag','Returns a checklist for one selected review reason without reading transaction details.',
     {flag:z.enum(Object.keys(flags))},({flag})=>({flag,check:flags[flag]})],
-  ['dyor_explain_treatment','Check records for an event','Get a record checklist and official guidance for a transaction category. Verify tax classification separately.',
+  ['dyor_explain_treatment','Check records for an event','Returns a record checklist and a tax authority link for a transaction category. The checklist does not determine tax classification.',
     {country,year,event:z.enum(Object.keys(treatments))},({country,year,event})=>({event,year,country,
       records:treatments[event],source:references[country].url,scope})],
-  ['dyor_preview_report','Preview a synthetic ETH sale','Run a synthetic Spain 2025 example through the DYOR.tax demo engine. Choose a hypothetical whole-euro sale price for one ETH. Show gain and income separately. No personal data.',
+  ['dyor_preview_report','Preview a synthetic ETH sale','Runs a synthetic Spain 2025 example through the DYOR.tax demo engine at a hypothetical whole-euro sale price for one ETH. The result separates gain and income. No personal data is required.',
     {salePriceEur:z.number().int().min(100).max(5000)},({salePriceEur})=>preview(salePriceEur)]
 ].map(([name,title,description,shape,run])=>({name,title,description,schema:z.object(shape).strict(),run}));
 const demoName='dyor_preview_report';
@@ -127,7 +127,7 @@ export default {async fetch(req,env) {
     if(url.pathname==='/health')return reply(200,'ok',{'Content-Type':'text/plain'});
     if(url.pathname==='/.well-known/mcp-registry-auth' && /^[A-Za-z0-9+/]{43}=$/.test(env.REGISTRY_PUBLIC_KEY||''))
       return reply(200,'v=MCPv1; k=ed25519; p='+env.REGISTRY_PUBLIC_KEY,{'Content-Type':'text/plain'});
-    const path=new Map([['/','/index.html'],['/privacy','/privacy.html'],['/app.js','/app.js'],['/style.css','/style.css']]).get(url.pathname);
+    const path=new Map([['/','/index.html'],['/privacy','/privacy.html'],['/app.js','/app.js'],['/style.css','/style.css'],['/favicon.svg','/favicon.svg']]).get(url.pathname);
     if(!path)return reply(404);
     return wrap(await env.ASSETS.fetch(new Request(url.origin+path,{method:req.method})));
   }catch{return reply(503)}
