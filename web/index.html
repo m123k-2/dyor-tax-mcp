@@ -18,6 +18,14 @@
 <button id="sample" class="link">Try a Binance example</button></div>
 </section>
 <p id="notice" role="status"></p>
+<section id="mapping" hidden aria-labelledby="map-title">
+<h2 id="map-title">Match your columns</h2>
+<p>Choose one column per field. Use UTC times such as 2025-01-21T12:00:00Z, dot decimals and one currency, EUR for Spain or USD for the US. Include the fee separately from the gross value.</p>
+<p>Use only buy, sell, staking_reward, lending_interest or airdrop. Income fees must be zero. Keep transfers, swaps and derivatives out of this format.</p>
+<div id="fields"></div>
+<p id="omitted"></p>
+<button id="map" class="button">Check selected columns</button><button id="cancel" class="link">Clear file</button>
+</section>
 <section id="output" hidden aria-labelledby="label">
 <h2 id="label"></h2>
 <dl><div><dt>Data records</dt><dd id="rows"></dd></div><div><dt>Renamed columns</dt><dd id="changed"></dd></div><div><dt>Needs review</dt><dd id="review"></dd></div></dl>

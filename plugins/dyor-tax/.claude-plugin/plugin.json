@@ -14,5 +14,6 @@
     "tax",
     "records"
   ],
-  "privacyPolicyUrl": "https://mcp.dyor.tax/privacy"
+  "privacyPolicyUrl": "https://mcp.dyor.tax/privacy",
+  "license": "MIT"
 }

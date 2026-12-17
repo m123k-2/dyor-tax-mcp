@@ -33,12 +33,14 @@ export class CheckError extends Error {
   }
 }
 function insist(ok,code,record=0){if(!ok) throw new CheckError(code,record)}
-const parse = (s,d,preview) => Papa.parse(s,{delimiter:d,preview,skipEmptyLines:'greedy'});
-const number = /^[+-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:[eE][+-]?\d+)?$/;
+const parse = (s,d,preview) => Papa.parse(s,{delimiter:d,preview,skipEmptyLines:true});
+const number = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?)(?:[eE][+-]?\d+)?$/;
 function dateOk(s) {
   const m=/^(\d{2}|\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d):(\d\d)(?:\.\d{1,9})?(?: UTC|Z|[+-]\d\d:?\d\d)?$/.exec(s);
   if (!m) return false;
   const [y,mo,d,h,min,sec]=m.slice(1).map(Number);
+  const offset=/[+-](\d\d):?(\d\d)$/.exec(s);
+  if(offset && (+offset[1]>23 || +offset[2]>59)) return false;
   const ts=new Date(Date.UTC(m[1].length===2?2000+y:y,mo-1,d));
   return ts.getUTCDate()===d && mo>0 && mo<=12 && h<24 && min<60 && sec<60;
 }
@@ -84,6 +86,7 @@ export function inspect(text,{allowGeneric=true,currency,maxBytes=5*1024*1024}={
   insist(data.length>0,'EMPTY_CSV');
   const issues=[], years=new Set(), seen=new Set();
   const columns=Object.fromEntries(headers.map((h,n)=>[h,n]));
+  let genericCurrency=currency;
   const check=(row,n)=>{
     insist(row.length===headers.length,'ROW_WIDTH',n);
     const get=h=>(row[columns[h]]??'').trim();
@@ -106,7 +109,8 @@ export function inspect(text,{allowGeneric=true,currency,maxBytes=5*1024*1024}={
       insist(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(time),'CHECK_TIME',n);
       insist(operations.includes(type.toLowerCase()),'UNSUPPORTED_TYPE',n);
       insist(/^[A-Z0-9][A-Z0-9._-]{0,20}$/i.test(asset) && asset.toUpperCase()!==get('currency').toUpperCase(),'MISSING_FIELD',n);
-      insist(['EUR','USD'].includes(get('currency')) && (!currency||get('currency')===currency),'CHECK_CURRENCY',n);
+      insist(['EUR','USD'].includes(get('currency')) && (!genericCurrency||get('currency')===genericCurrency),'CHECK_CURRENCY',n);
+      genericCurrency=get('currency');
       for(const h of ['quantity','value','fee']) {
         const amount=get(h);
         insist(/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(amount) && +amount<=Number.MAX_SAFE_INTEGER &&
@@ -139,4 +143,38 @@ export function summary(file) {
 export function canSave(file) {
   const safe=cell=>!/^\s*[=+@-]/.test(cell)||/^[+-]\d+(?:[.,]\d+)?(?:e[+-]?\d+)?$/i.test(cell.trim());
   return !file.issues.length && file.headers.every(safe) && file.rows.every(row=>row.every(safe));
+}
+
+// A manual mapping copies columns by position. Never guess semantic equivalence,
+// infer missing amounts, silently drop records or override a known native layout.
+export function manualLayout(text) {
+  insist(typeof text==='string' && !/[\u0000\uFFFD]/.test(text),'INVALID_CSV');
+  insist(new TextEncoder().encode(text).length<=5*1024*1024,'CHECK_FILE_SIZE');
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  insist(!findHeader(text,true),'AMBIGUOUS_CSV');
+  const matches=[];
+  for(const d of [',',';','\t']){
+    const {data,errors}=parse(text,d);
+    const headers=data[0]||[];
+    if(errors.length || data.length<2 || headers.length<7 || headers.length>128 ||
+      !headers.every(h=>h.trim().length && h.length<=120 && !/[\r\n]/.test(h)) ||
+      new Set(headers.map(key)).size!==headers.length ||
+      data.some(row=>row.length!==headers.length))continue;
+    matches.push({headers,rows:data.slice(1)});
+  }
+  insist(matches.length===1,'UNKNOWN_CSV');
+  return matches[0];
+}
+export function mapColumns(table,positions) {
+  insist(Array.isArray(positions) && positions.length===generic.length &&
+    new Set(positions).size===generic.length &&
+    positions.every(n=>Number.isInteger(n) && n>=1 && n<=table.headers.length),'CHECK_MAPPING');
+  const rows=table.rows.map(row=>positions.map(i=>row[i-1]));
+  const file=inspect(Papa.unparse([generic,...rows],{newline:'\n'}));
+  insist(file?.source==='generic' && file.rows.length===rows.length &&
+    rows.every((r,i)=>r.every((cell,j)=>cell===file.rows[i][j])),'INVALID_CSV');
+  file.changed=positions.filter((v,i)=>table.headers[v-1]!==generic[i]).length;
+  file.repaired=true;
+  file.omittedColumns=table.headers.length-positions.length;
+  return file;
 }

@@ -38,5 +38,6 @@
     "brandColor": "#4F46E5",
     "logo": "./assets/icon.svg",
     "composerIcon": "./assets/icon.svg"
-  }
+  },
+  "license": "MIT"
 }

@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import {inspect,summary,canSave} from '../src/check.js';
+import {inspect,summary,canSave,manualLayout,mapColumns} from '../src/check.js';
 import {preview} from '../src/demo.js';
 import worker from '../src/worker.js';
 import {uri} from '../src/widget.js';
@@ -99,4 +99,20 @@ test('Upstream example is verified, limited and cannot inject a download domain'
   assert.doesNotMatch(JSON.stringify(await preview(1500,send)),/invalid\.example/);
   await assert.rejects(preview(1500,async()=>Response.json({})));
   for(const status of [429,302])await assert.rejects(preview(1500,async()=>new Response(null,{status})));
+});
+
+test('Manual mappings preserve all records and block bad columns, rows, currencies and native overrides',()=>{
+  const text='event;date;token;units;gross;ccy;cost;memo\nbuy;2025-01-01T10:00:00Z;BTC;1;100;EUR;1;"a\nb"';
+  const map=[2,1,3,4,5,6,7];
+  const table=manualLayout(text);
+  const fixed=mapColumns(table,map);
+  assert.equal(fixed.csvText,generic);
+  assert.equal(fixed.omittedColumns,1);
+  assert.throws(()=>manualLayout(cb),/AMBIGUOUS_CSV/);
+  assert.throws(()=>manualLayout(text+'\n;;;;;;'),/UNKNOWN_CSV/);
+  for(const seq of [[1,1,3,4,5,6,7],map.slice(1),map.concat(8),[2,1,3,4,5,6,9]])
+    assert.throws(()=>mapColumns(table,seq),/CHECK_MAPPING/);
+  assert.equal(mapColumns(manualLayout(text.replace('buy','swap')),map).issues[0].code,'UNSUPPORTED_TYPE');
+  assert.equal(inspect(generic+'\n,,,,,,').issues[0].code,'CHECK_TIME');
+  assert.equal(inspect(generic+'\n2025-01-02T10:00:00Z,buy,BTC,1,100,USD,1').issues[0].code,'CHECK_CURRENCY');
 });

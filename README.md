@@ -20,9 +20,11 @@ For Claude Code, run
 claude mcp add --transport http dyor-tax https://mcp.dyor.tax/mcp
 ```
 
-To include the crypto-tax skill, install the plugin instead of registering the server twice. In Claude Code, use `/plugin install dyor-tax --marketplace m123k-2/dyor-tax-mcp`. The namespaced skill is `/dyor-tax:crypto-tax`. In Codex CLI, use `codex plugin marketplace add m123k-2/dyor-tax-mcp` and select **dyor-tax** in the **dyor-tools** marketplace.
+To include the crypto-tax skill, install the plugin instead of registering the server twice. In Claude Code, use `/plugin install dyor-tax --marketplace m123k-2/dyor-tax-mcp`. The namespaced skill is `/dyor-tax:crypto-tax`. In Codex CLI, use `codex plugin marketplace add m123k-2/dyor-tax-mcp` and run `codex plugin add dyor-tax@dyor-tools`.
 
 In ChatGPT or Claude, use the endpoint as a custom connector if your plan and workspace permit it. The same endpoint works with clients supporting Streamable HTTP and the MCP versions negotiated by the bundled SDK. Availability in a provider's public directory requires a separate review.
+
+[Official MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/tax.dyor.mcp%2Ftools/versions/latest) · [Plugin release and walkthrough](https://github.com/m123k-2/dyor-tax-mcp/releases/tag/v0.1.0)
 
 ## Try it
 
@@ -52,6 +54,12 @@ node cli.js /path/to/statement.csv --save /path/to/new-copy.csv
 
 The command prints counts, UTC years and diagnostic codes. It refuses to overwrite a file. Exit status 2 means review items, 1 means a file or format error. The CLI has no network operations. Avoid sharing the command line if a path contains sensitive information.
 
+For an unknown, consistently delimited table, match seven columns in the browser or specify their one-based positions in the following order. A copy includes the selected fields only. An eighth column such as a memo is omitted. Confirm all economic fields are represented before creating a copy. Never use a mapping to bypass a warning for a native format.
+
+```sh
+node cli.js /path/to/unknown.csv --map 2,1,3,4,5,6,7 --save /path/to/generic.csv
+```
+
 The generic columns are `timestamp,type,asset,quantity,value,currency,fee`. Use a UTC timestamp such as `2025-01-21T12:00:00Z`, a positive quantity and gross value, and a nonnegative fee in the reporting currency. Supported examples use EUR for ES and USD for US. Allowed operations are `buy`, `sell`, `staking_reward`, `lending_interest` and `airdrop`. Income fees must be zero. Swaps, transfers and derivatives require separate records.
 
 ## Tools
@@ -70,3 +78,7 @@ The generic columns are `timestamp,type,asset,quantity,value,currency,fee`. Use 
 ## Development
 
 Run `npm test`, `npm run build` and `npm run dev`. Test with synthetic statements only. The optional `npm run smoke` uses the public service and the fixed synthetic case. Never include a customer file or screenshot in a public issue. Contact [support](https://dyor.tax/contact) for service issues.
+
+## License
+
+The public code and plugin in this repository are released under the [MIT License](LICENSE). The license covers this package only. The hosted service, tax calculation engine and private integrations are separate.

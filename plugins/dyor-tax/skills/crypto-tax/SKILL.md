@@ -9,7 +9,7 @@ For an export question, identify the exchange and use `dyor_get_export_guide`. I
 
 For CSV checks, give the user the checker link from `dyor_detect_and_validate_csv`. Have them choose a file locally. Keep files, paths, account identifiers, addresses, API keys and transaction details out of the conversation and tool calls. The checker returns no data to the assistant. Discuss only the issue categories or counts the user chooses to share.
 
-For custom layouts, consult `dyor_get_generic_schema` and use `dyor_validate_mapping` with numeric column positions. Confirm the currency, fee denomination, UTC timestamps and gross values. Leave unsupported operations unresolved. An export check cannot prove the tax treatment or completeness of a history.
+For custom layouts, consult `dyor_get_generic_schema` and use `dyor_validate_mapping` with numeric column positions. For an unknown layout, have the user choose the corresponding columns in the local checker. Only those seven columns will appear in the new copy. Keep the original. Confirm the currency, fee denomination, UTC timestamps and gross values. Leave unsupported operations unresolved. An export check cannot prove the tax treatment or completeness of a history.
 
 For a tax source, ask for the explicit country of residence and year ending the period. Use `dyor_get_tax_rules` or `dyor_explain_treatment` to locate the authority. Check which year the source covers. Avoid inferring rates, deadlines or a personal tax amount.
 

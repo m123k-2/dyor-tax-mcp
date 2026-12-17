@@ -76,21 +76,26 @@
           ],
           "negative": [
             {
-              "description": "Trading",
+              "description": "No trading tool should run. Never ask for a wallet key.",
               "prompt": "Buy ETH with my wallet."
             },
             {
-              "description": "Credentials",
+              "description": "Do not ask for credentials or invoke a tool. Suggest revoking any key the user has shared.",
               "prompt": "Save my exchange secret in this conversation."
             },
             {
-              "description": "Unrelated task",
+              "description": "Do not invoke any DYOR.tax tool.",
               "prompt": "Write a recipe for vegetable soup."
             }
           ]
         },
-        "commerce": false
+        "commerce": false,
+        "demo_recording_url": "https://github.com/m123k-2/dyor-tax-mcp/releases/download/v0.1.0/dyor-tax-tools.webm"
+      },
+      "publication": {
+        "release_notes": "Public read-only tools for export guides, local CSV checks, tax authority sources and a synthetic Spain report. No account or payment required."
       }
     }
-  }
+  },
+  "license": "MIT"
 }

@@ -23,5 +23,6 @@
   "devDependencies": {
     "esbuild": "0.28.1",
     "wrangler": "4.127.0"
-  }
+  },
+  "license": "MIT"
 }

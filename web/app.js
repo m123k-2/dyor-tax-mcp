@@ -1,9 +1,10 @@
-import {inspect,summary,canSave,CheckError} from '../src/check.js';
+import {inspect,summary,canSave,CheckError,manualLayout,mapColumns,generic} from '../src/check.js';
 
 const get=id=>document.getElementById(id);
 const input=get('file'), output=get('output'), save=get('save');
 let url,revision=0;
 const messages={
+  CHECK_MAPPING:'Use seven distinct columns, one per field.',
   UNKNOWN_CSV:'Unknown layout. Keep the original file and check the export guide.',
   EMPTY_CSV:'This file contains no data records.',
   CHECK_FILE_SIZE:'Choose one CSV up to 5 MiB.',
@@ -24,6 +25,9 @@ const messages={
 };
 function clear(){
   revision++;
+  get('fields').replaceChildren();
+  get('mapping').hidden=true;
+  get('map').onclick=null;
   if(url)URL.revokeObjectURL(url);
   url=undefined;
   output.hidden=true;
@@ -32,16 +36,11 @@ function clear(){
   save.removeAttribute('href');
   get('notice').textContent='';
 }
-async function check(file){
-  clear();
-  const current=revision;
-  get('notice').textContent='Checking in this tab…';
-  try {
-    if(!file || file.size>5*1024*1024 || !/\.csv$/i.test(file.name))throw new CheckError('CHECK_FILE_SIZE');
-    const buffer=await file.arrayBuffer();
-    if(current!==revision)return;
-    const table=inspect(new TextDecoder('utf-8',{fatal:true}).decode(buffer));
-    if(!table)throw new CheckError('UNKNOWN_CSV');
+function render(table){
+    if(url)URL.revokeObjectURL(url);
+    save.hidden=true;
+    save.removeAttribute('href');
+    get('issues').replaceChildren();
     const result=summary(table);
     get('label').textContent=({coinbase:'Coinbase',binance:'Binance',generic:'Generic'})[table.source]+' · '+(result.yearsUTC.join(', ')||'Check dates');
     get('rows').textContent=result.records.toLocaleString('en');
@@ -64,6 +63,54 @@ async function check(file){
     } else if(result.reformatted) {
       list.append('A field could be interpreted as a spreadsheet formula. Saving is disabled.');
     }
+}
+function presentMap(table){
+  get('notice').textContent='No native match. Confirm the meaning of each column yourself.';
+  const names=['Timestamp (UTC)','Type','Asset','Quantity','Gross value','Currency','Fee'];
+  const selects=generic.map((_,i)=>{
+    const label=document.createElement('label');
+    label.textContent=names[i];
+    const select=document.createElement('select');
+    select.append(new Option('Choose a column',''));
+    table.headers.forEach((name,j)=>select.append(new Option((j+1)+' · '+name,String(j+1))));
+    label.append(select);
+    get('fields').append(label);
+    return select;
+  });
+  const reset=()=>{
+    if(url)URL.revokeObjectURL(url);
+    save.hidden=true;
+    save.removeAttribute('href');
+    output.hidden=true;
+    const ids=selects.map(el=>Number(el.value)).filter(Boolean);
+    const unique=new Set(ids);
+    get('omitted').textContent=table.rows.length+' records. The new copy contains only the seven selected columns. '+
+      (table.headers.length-7)+' other columns will be left out. Keep the original file.';
+    get('notice').textContent=unique.size<ids.length?messages.CHECK_MAPPING:'Verify column meanings against the original export.';
+    get('map').disabled=unique.size!==7;
+  };
+  selects.forEach(el=>el.onchange=reset);
+  reset();
+  get('map').onclick=()=>{
+    try{render(mapColumns(table,selects.map(el=>Number(el.value))));output.scrollIntoView({block:'nearest'});}
+    catch(e){get('notice').textContent=messages[e.message]||messages.INVALID_CSV;}
+  };
+  get('mapping').hidden=false;
+  selects[0].focus();
+}
+get('cancel').onclick=()=>{clear();input.focus()};
+async function check(file){
+  clear();
+  const current=revision;
+  get('notice').textContent='Checking in this tab…';
+  try {
+    if(!file || file.size>5*1024*1024 || !/\.csv$/i.test(file.name))throw new CheckError('CHECK_FILE_SIZE');
+    const buffer=await file.arrayBuffer();
+    if(current!==revision)return;
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+    const table=inspect(text);
+    if(!table)return presentMap(manualLayout(text));
+    render(table);
   }catch(e){
     if(current===revision)get('notice').textContent=messages[e.message]||messages.INVALID_CSV;
   }finally{if(current===revision)input.value='';}
