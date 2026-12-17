@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 
 // The portable schema forbids extra server keys. Add OpenAI's required per-server
 // auth metadata only to the OpenAI submission archive.
-const plugin=resolve('plugins/dyor-tax');
+const plugin=resolve('plugins/openai/dyor-tax');
 const target=resolve('dyor-tax-openai.zip');
 const temp=await mkdtemp(join(tmpdir(),'dyor-plugin-'));
 try{

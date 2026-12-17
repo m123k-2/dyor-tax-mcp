@@ -5,7 +5,7 @@
       "name": "dyor-tax",
       "source": {
         "source": "local",
-        "path": "./plugins/dyor-tax"
+        "path": "./plugins/openai/dyor-tax"
       },
       "policy": {
         "installation": "AVAILABLE",

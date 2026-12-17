@@ -79,6 +79,8 @@ The generic columns are `timestamp,type,asset,quantity,value,currency,fee`. Use 
 
 ## Development
 
+Claude reads `plugins/dyor-tax`. The Codex marketplace and the OpenAI archive use `plugins/openai/dyor-tax`. Both contain the same skill and point at the same endpoint. Keep platform settings in their own directory. The test suite checks the shared files for drift.
+
 Run `npm test`, `npm run build` and `npm run dev`. Test with synthetic statements only. The optional `npm run smoke` uses the public service and the fixed synthetic case. Never include a customer file or screenshot in a public issue. Contact [support](https://dyor.tax/contact) for service issues.
 
 ## License

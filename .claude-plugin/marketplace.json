@@ -8,7 +8,7 @@
       "name": "dyor-tax",
       "source": "./plugins/dyor-tax",
       "description": "Check crypto export formats locally, find official tax sources and explore a synthetic example.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ],
   "metadata": {
