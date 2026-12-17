@@ -130,3 +130,24 @@ test('The sample sets its own foreground and background on both light and dark h
     assert.ok((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05)>=4.5);
   }
 });
+
+test('OpenAI ownership proof is isolated from MCP Registry and only served on the deployment origin',async()=>{
+  const domain='https://mcp.dyor.tax';
+  const path='/.well-known/openai-apps-challenge';
+  const token='abc_123-X'.repeat(5);
+  const registry='R'.repeat(43)+'=';
+  const env={OPENAI_APPS_CHALLENGE:token,REGISTRY_PUBLIC_KEY:registry};
+  const get=(href,method='GET',bindings=env)=>worker.fetch(new Request(href,{method}),bindings);
+  const proof=await get(domain+path);
+  assert.equal(proof.status,200);
+  assert.match(proof.headers.get('content-type'),/^text\/plain/);
+  assert.equal(proof.headers.get('cache-control'),'no-store');
+  assert.equal(await proof.text(),token);
+  assert.equal(await (await get(domain+path,'HEAD')).text(),'');
+  assert.equal((await get(domain+path,'POST')).status,405);
+  for(const bad of [{},{OPENAI_APPS_CHALLENGE:token+'\n'},{OPENAI_APPS_CHALLENGE:'x'}])
+    assert.equal((await get(domain+path,'GET',bad)).status,404);
+  for(const href of [domain+path+'/', 'http://mcp.dyor.tax'+path, 'https://example.org'+path])
+    assert.equal((await get(href)).status,404);
+  assert.equal(await (await get(domain+'/.well-known/mcp-registry-auth')).text(),'v=MCPv1; k=ed25519; p='+registry);
+});

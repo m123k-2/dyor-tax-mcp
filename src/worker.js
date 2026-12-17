@@ -125,6 +125,12 @@ export default {async fetch(req,env) {
     if(url.pathname==='/mcp')return await rpc(req,env);
     if(!['GET','HEAD'].includes(req.method))return reply(405);
     if(url.pathname==='/health')return reply(200,'ok',{'Content-Type':'text/plain'});
+    // Publish only the configured ownership proof at its exact HTTPS origin.
+    if(url.pathname==='/.well-known/openai-apps-challenge'){
+      const token=env.OPENAI_APPS_CHALLENGE;
+      if(url.origin!==origin || typeof token!=='string' || !/^[A-Za-z0-9_-]{32,128}$/.test(token))return reply(404);
+      return reply(200,req.method==='HEAD'?null:token,{'Content-Type':'text/plain; charset=utf-8'});
+    }
     if(url.pathname==='/.well-known/mcp-registry-auth' && /^[A-Za-z0-9+/]{43}=$/.test(env.REGISTRY_PUBLIC_KEY||''))
       return reply(200,'v=MCPv1; k=ed25519; p='+env.REGISTRY_PUBLIC_KEY,{'Content-Type':'text/plain'});
     const path=new Map([['/','/index.html'],['/privacy','/privacy.html'],['/app.js','/app.js'],['/style.css','/style.css'],['/favicon.svg','/favicon.svg']]).get(url.pathname);
