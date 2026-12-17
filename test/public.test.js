@@ -9,7 +9,7 @@ import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/st
 import {inspect,summary,canSave,manualLayout,mapColumns} from '../src/check.js';
 import {preview} from '../src/demo.js';
 import worker from '../src/worker.js';
-import {uri} from '../src/widget.js';
+import {uri,html} from '../src/widget.js';
 
 const cb='Timestamp;Transaction_Type;Asset;Quantity Transacted;Price Currency;Notes\n2025-01-21 10:00:00 UTC;Buy;ETH;1e-4;EUR;"multi\nline"\n';
 const bn='User ID,Time (UTC),Account,Operation,Coin,Change,Remark\n1,2025-01-21 10:00:00,Spot,Transaction Buy,ETH,2,\n';
@@ -115,4 +115,18 @@ test('Manual mappings preserve all records and block bad columns, rows, currenci
   assert.equal(mapColumns(manualLayout(text.replace('buy','swap')),map).issues[0].code,'UNSUPPORTED_TYPE');
   assert.equal(inspect(generic+'\n,,,,,,').issues[0].code,'CHECK_TIME');
   assert.equal(inspect(generic+'\n2025-01-02T10:00:00Z,buy,BTC,1,100,USD,1').issues[0].code,'CHECK_CURRENCY');
+});
+
+test('The sample sets its own foreground and background on both light and dark hosts',()=>{
+  const colors=[...html.matchAll(/:root\{[^}]*?color:#([\da-f]{6});background:#([\da-f]{6})\}/gi)];
+  assert.equal(colors.length,2);
+  assert.match(html,/@media\(prefers-color-scheme:dark\)\{:root/);
+  const luminance=hex=>hex.match(/../g).reduce((sum,pair,i)=>{
+    const c=parseInt(pair,16)/255;
+    return sum+[0.2126,0.7152,0.0722][i]*(c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+  },0);
+  for(const [,fg,bg] of colors){
+    const l1=luminance(fg),l2=luminance(bg);
+    assert.ok((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05)>=4.5);
+  }
 });

@@ -4,6 +4,8 @@ Check the format of a Coinbase or Binance export on your device. Find official t
 
 [Open the local CSV checker](https://mcp.dyor.tax/) · [Connect an assistant](https://mcp.dyor.tax/#connect) · [Privacy](https://mcp.dyor.tax/privacy)
 
+[Sample reports](docs/examples/README.md) · [Cline setup](llms-install.md)
+
 ## Connect
 
 Use the Streamable HTTP endpoint `https://mcp.dyor.tax/mcp`. The public connection is read-only and requires no account. Never send files, wallet addresses, account identifiers or credentials to an assistant.
