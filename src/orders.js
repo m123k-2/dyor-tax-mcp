@@ -25,7 +25,7 @@ export default {async fetch(request,env) {
     }},async args=>{
       try {
         const response=await env.ORDERS.fetch(new Request(env.REPORT_ORIGIN+'/app/api/mcp',{
-          method:'POST',redirect:'error',headers:{authorization,'content-type':'application/json'},
+          method:'POST',redirect:'manual',headers:{authorization,'content-type':'application/json'},
           body:JSON.stringify({name,...args}),
         }));
         if(!response.ok)throw Error();

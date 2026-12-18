@@ -11,6 +11,7 @@ test('private order tools never register on the public endpoint',async()=>{
   const env={PRIVATE_ORIGIN:origin,REPORT_ORIGIN:'https://reports.example',ORDERS_ENABLED:'true',ORDERS:{
     async fetch(r){
       assert.equal(r.headers.get('authorization'),auth);
+      assert.equal(r.redirect,'manual');
       const {name}=await r.json();
       return Response.json(name==='create_report_order'?{checkoutUrl:'https://checkout.stripe.com/c/pay/test',hidden:'private'}:
         {url:'https://reports.example/app/api/download?example',expires:123});
@@ -26,4 +27,6 @@ test('private order tools never register on the public endpoint',async()=>{
   assert.equal(checkout.structuredContent.hidden,undefined);
   assert.equal((await run('tools/call',{name:'get_report',arguments:{format:'pdf'}})).structuredContent.expires,123);
   assert.equal((await run('tools/call',{name:'get_report',arguments:{format:'pdf',portfolio:'other'}})).isError,true);
+  env.ORDERS.fetch=async()=>Response.redirect('https://elsewhere.example/',307);
+  assert.equal((await run('tools/call',{name:'get_report',arguments:{format:'csv'}})).isError,true);
 });
