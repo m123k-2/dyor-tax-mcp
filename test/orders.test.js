@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/orders.js';
+import qa from '../src/qa-orders.js';
 import demo from '../src/worker.js';
 const origin='https://private.example';
 const auth='Bearer '+'a'.repeat(43);
@@ -21,6 +22,10 @@ test('private order tools never register on the public endpoint',async()=>{
   assert.equal((await worker.fetch(request('tools/list',{},'bad'),env)).status,401);
   const run=async(method,params)=>(await (await worker.fetch(request(method,params),env)).json()).result;
   const names=(await run('tools/list')).tools.map(t=>t.name);
+  const qaList=await (await qa.fetch(request(),env)).json();
+  assert.deepEqual(qaList.result.tools.map(tool=>tool.name).sort(),['create_report_order','get_report']);
+  const qaCall=await (await qa.fetch(request('tools/call',{name:'get_report',arguments:{format:'pdf'}}),env)).json();
+  assert.equal(qaCall.result.structuredContent.expires,123);
   assert.ok(names.includes('dyor_get_generic_schema')&&names.includes('create_report_order')&&names.includes('get_report'));
   const checkout=await run('tools/call',{name:'create_report_order',arguments:{}});
   assert.equal(checkout.structuredContent.checkoutUrl,'https://checkout.stripe.com/c/pay/test');
